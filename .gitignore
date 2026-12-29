@@ -1,0 +1,15 @@
+# Excel temporary/lock files
+~$*.xlsx
+~$*.xlsm
+~$*.xls
+~$*.csv
+
+# OS generated files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+
+# Backups / temp exports
+*.tmp
+*.bak
