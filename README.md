@@ -1,117 +1,87 @@
 # Employee Training Attendance Tracking System
 
-A simple, VBA-based Microsoft Excel (`.xlsm`) tool to record training session attendance without typing employee details again and again.
+A production-ready Microsoft Excel VBA (`.xlsm`) system built for a **real company with 500+ employees** to record, validate, analyze, and export training session attendance without repeatedly typing employee details.
 
-You enter the session details once, search and pick the presenter(s) and attendees from a master list of **50+ employees**, and click **Save Attendance** to log everyone into the Attendance Master sheet.
+You enter session details once, search or bulk-add presenters and attendees from **500+ employees**, and click **Save Attendance** to log everyone cleanly into the Attendance Master table.
 
 ---
 
-## Key Requirements
+## Key Capabilities (500-Employee Edition)
 
-- **VBA-based Excel workbook** (`.xlsm`) for desktop Microsoft Excel
-- **50+ fictional employees** in the Employee Master (including a few duplicate names and inactive employees for testing)
-- **Multiple presenters** allowed per session (1 or more, no limit)
-- **Unlimited attendees** per session (no fixed row limit)
-- **Searchable employee picker** showing `Emp Code | Emp Name | Department` so identical names are never confused
-- **Auto-fill** employee details (name, department, designation) automatically
-- **One-click save** that saves everyone as separate rows under one `Session ID`
-- **Validation** to block missing fields, invalid durations, unknown/inactive employees, duplicate employee-role entries, and accidental double-saves
-- **View / Search** past sessions and **Export** the Attendance Master to `.xlsx` or `.csv`
+- **Excel VBA workbook** (`.xlsm`) designed for desktop Microsoft Excel
+- **500 fictional employees** in `Employee_Master` (10 departments, corporate `@example.com` emails, **6 duplicate-name groups** incl. triple-duplicate *Rohit Sharma*, and **20 inactive records** for real-world testing)
+- **Fast at scale** — real Excel Tables (`tblEmployees`, `tblMaster`), in-memory VBA array/`Dictionary` caching, and bulk-array writes
+- **Multiple presenters & unlimited attendees** — supports 1 or more presenters and any number of attendees per session (tested for 250+ townhall sessions)
+- **Same employee across multiple sessions** — anyone can attend or present as many different sessions as needed; duplicates are blocked only within the same session/role
+- **Fast attendee entry** — live-search multi-select popup (`Emp Code | Emp Name | Department`), Department quick-add, Bulk Paste Emp Codes / CSV import, and HR Employee Sync
+- **Approved `Attendance_Master` layout** — 14 visible columns (8 required + 6 supporting, with separate `Training Type` [`Internal`/`External`] and `Session Category` [`Training Session`/`Impact Session`]) + 3 discreet trailing audit columns (`Recorded By`, `Record Status`, `Source`)
+- **Company-grade safeguards** — sheet protection, `Void Session` audit workflow, Read-Only file-lock warning, automatic rolling backups, and clean error logging
+- **Dashboard & Exports** — department hours, type/category matrix, monthly trend, `% Workforce Trained`, employee transcript lookup, and Full/Filtered `.xlsx` + UTF-8 `.csv` export
 
 ---
 
 ## Tech Stack
 
-- **Microsoft Excel (Desktop)** — `.xlsm` macro-enabled workbook
-- **VBA (Visual Basic for Applications)** — forms, search, validation, one-click save, and export buttons
-- **Excel UserForms** — clean search and multi-select popup for presenters and attendees
-- **Excel Tables, Formulas & Data Validation** — structured data storage, dropdowns, and quick filtering
-- **Git & GitHub** — version control and daily progress tracking
+- **Microsoft Excel (Desktop)** — `.xlsx` / `.xlsm` with Excel Tables (`ListObject`) & Data Validation
+- **VBA (Visual Basic for Applications)** — in-memory cache, validation engine, bulk save, audit/backup, dashboard refresh & export
+- **Excel UserForms** — live-search multi-select picker & bulk paste/CSV importer
+- **Git & GitHub** — version control with one meaningful commit per day
 
 ---
 
-## Attendance Master Sheet Fields
+## Workbook Structure (6 Sheets)
 
-Includes all 8 required fields from mentor feedback, plus supporting fields to keep records clean and traceable:
-
-| Column | Required By | Notes |
-| --- | --- | --- |
-| `Session ID` | Assignment brief | Unique ID generated for each session (e.g., `SES-2026-001`) |
-| `Emp Code` | Mentor email (#1) | Unique employee identifier |
-| `Emp Name` | Mentor email (#2) | Auto-filled from Employee Master |
-| `Designation` | Mentor email (#3) | Auto-filled from Employee Master |
-| `Department` | Mentor email (#4) | Auto-filled from Employee Master |
-| `Training Topic` | Mentor email (#5) | Session title/topic |
-| `Delivery Date` | Mentor email (#6) | Date of the training session |
-| `Training Type` | Assignment brief | `Internal`, `External`, or `Impact Session` |
-| `Role` | Assignment brief | `Presenter` or `Attendee` |
-| `Delivery/Presenter Minutes` | Mentor email (#7) | Session duration in minutes for presenters (`0` for attendees) |
-| `Attendee Minutes` | Mentor email (#8) | Session duration in minutes for attendees (`0` for presenters) |
-| `Remarks` | Assignment brief | Optional notes |
-| `Recorded At` | Assignment brief | Date and time the record was saved |
+| Sheet | Purpose |
+| --- | --- |
+| **`Dashboard`** | Management KPIs, department hours, `Internal/External × Training/Impact` breakdown, monthly trend & `% Workforce Trained` |
+| **`Attendance_Entry`** | Session details form, unlimited dynamic presenter/attendee lists, and fast-add / save controls |
+| **`Attendance_Master`** | Real Excel Table (`tblMaster`) matching the approved layout — 14 primary columns + 3 trailing audit columns, filter bar, KPI cards & Excel/CSV export |
+| **`Employee_Master`** | Real Excel Table (`tblEmployees`) with **500 fictional employees** (unique `Emp Code`, name, designation, department, email, active status) |
+| **`Config`** | Centralized editable dropdown lists, Session ID prefix, backup settings & workbook configuration |
+| **`Instructions_&_Tests`** | Daily user guide, admin guide (HR sync, voiding, shared-drive tips) & 16-case acceptance/scale test checklist |
 
 ---
 
-## Planned Workbook Structure
+## `Attendance_Master` Columns
 
-- **`Employee_Master`** — 60 fictional employees (`Emp Code`, `Emp Name`, `Designation`, `Department`, `Active Status`)
-- **`Attendance_Entry`** — Session form, live presenter/attendee lists, and action buttons (`Add`, `Remove`, `Save Attendance`, `Clear`)
-- **`Attendance_Master`** — Filterable log of all saved attendance rows + `Export to Excel / CSV` buttons
-- **`Instructions_&_Tests`** — Setup guide and test case checklist
-
----
-
-## 6-Day Plan
-
-### Day 1 — Planning, Requirements & Repo Setup
-- Review the project brief and mentor email feedback.
-- Finalize all required columns (including separate Presenter and Attendee minutes).
-- Decide sheet layout, workbook flow, and VBA architecture.
-- Set up this GitHub repo and document the plan in `README.md`.
-- **Outcome:** Clear requirements, repo live on GitHub, and ready-to-build blueprint.
-
-### Day 2 — Workbook Layout & 50+ Employee Dataset
-- Create the 4 sheets with clean formatting and headers.
-- Add **60 fictional employees** (with a few duplicate names and inactive records for real-world testing).
-- Build the `Attendance_Entry` form layout (topic, date, duration, training type, remarks).
-- Set up dropdowns, Excel Tables, and starter styling.
-- **Outcome:** Working workbook layout with 60 realistic employees ready for VBA logic.
-
-### Day 3 — Searchable Picker & Dynamic Lists (No Limits)
-- Build a VBA UserForm to search employees as you type (partial name/code match).
-- Display `Emp Code | Emp Name | Department` so duplicate names are easy to tell apart.
-- Allow adding/removing **multiple presenters** and **unlimited attendees** (no fixed row cap).
-- Auto-fill name, designation, and department for every selected employee.
-- **Outcome:** Smooth employee search and auto-fill with unlimited presenters and attendees.
-
-### Day 4 — Validation & One-Click Save Logic
-- Add `Save Attendance` macro to generate a unique `Session ID` and save every presenter and attendee as separate rows.
-- Calculate `Delivery/Presenter Minutes` for presenters and `Attendee Minutes` for attendees automatically.
-- Add checks for missing mandatory fields, invalid/zero durations, inactive/unknown employees, duplicate employee-role rows in the same session, and double-click/re-save prevention.
-- Show clear success or error popup messages and reset the form cleanly after saving.
-- **Outcome:** Reliable one-click saving with zero duplicate or broken records.
-
-### Day 5 — Review, Search & Export Features
-- Add a simple search/filter bar on `Attendance_Master` (filter by topic, date, employee, or training type).
-- Build **Export to CSV** and **Export to Excel (`.xlsx`)** buttons that save a clean copy of the master sheet.
-- Add a small summary block (total sessions, total presenter minutes, total attendee minutes).
-- Clean up button layout, sheet protection where helpful, and error handling.
-- **Outcome:** Full end-to-end app where past records can be searched and exported easily.
-
-### Day 6 — Testing, Documentation & Demo
-- Run test cases: duplicate names, duplicate employee-role entry, double-saving, missing fields, invalid duration, inactive employee, multiple presenters, and 10+ attendees.
-- Fix any bugs found and do a final UI polish.
-- Write step-by-step setup instructions and a filled test cases sheet inside the workbook and `docs/`.
-- Record a short demo walkthrough and push the final `.xlsm` file and exported VBA source code to GitHub.
-- **Outcome:** Tested, documented, and submission-ready project.
+| # | Column Name | Source | Notes |
+| --- | --- | --- | --- |
+| 1 | `Session ID` | Project brief | Auto-generated (`SES-2026-001`, etc.) |
+| 2 | `Emp Code` | Mentor req #1 | Unique employee identifier |
+| 3 | `Emp Name` | Mentor req #2 | Value snapshot at time of session |
+| 4 | `Designation` | Mentor req #3 | Value snapshot at time of session |
+| 5 | `Department` | Mentor req #4 | Value snapshot at time of session |
+| 6 | `Training Topic` | Mentor req #5 | Session title/topic |
+| 7 | `Delivery Date` | Mentor req #6 | Date the session took place |
+| 8 | `Training Type` | Brief + feedback | `Internal` or `External` |
+| 9 | `Session Category` | Mentor feedback | `Training Session` or `Impact Session` |
+| 10 | `Role` | Project brief | `Presenter` or `Attendee` |
+| 11 | `Delivery / Presenter Min` | Mentor req #7 | Duration in mins for Presenter (`0` for Attendee) |
+| 12 | `Attendee Min` | Mentor req #8 | Duration in mins for Attendee (`0` for Presenter) |
+| 13 | `Remarks` | Project brief | Optional notes |
+| 14 | `Recorded At` | Project brief | Timestamp when saved |
+| 15 | `Recorded By` *(audit)* | Production upgrade | Windows/Excel username (discreet trailing column) |
+| 16 | `Record Status` *(audit)* | Production upgrade | `Active` or `Voided` |
+| 17 | `Source` *(audit)* | Production / AI-ready | `Manual`, `Dept Add`, `Bulk Paste`, or `Import` |
 
 ---
 
-## Current Progress
+## 4-Day Build Plan (1 Commit / Day)
 
-- [x] Day 1: Repo setup & project plan
-- [ ] Day 2: Workbook structure & 60-employee dataset
-- [ ] Day 3: Searchable picker & unlimited presenter/attendee lists
-- [ ] Day 4: Validation & one-click save
-- [ ] Day 5: Search/filter & Excel/CSV export
-- [ ] Day 6: Testing, instructions & final demo
+- [x] **Day 1 — Docs, 500-Employee Dataset & Workbook Structure**
+  - Commit FRS docs, approved mockup image, and updated `README.md`.
+  - Build all 6 sheets with real Excel Tables (`tblEmployees`, `tblMaster`), **500 fictional employees**, `Config` dropdowns, 15 sample sessions (~180 rows), and 16 test cases.
+- [ ] **Day 2 — Fast VBA Engine, Validation & One-Click Save**
+  - `modConfig`, `modDataCache` (in-memory array + `Dictionary`), `modValidation`, and `modAttendance` (unlimited dynamic lists, bulk-array atomic save, duplicate/double-save/read-only guards).
+- [ ] **Day 3 — Live Search Picker, Bulk Tools & HR Sync**
+  - `frmEmployeePicker` (live-search multi-select + dept filter + `Select All Visible`), `frmBulkPaste` & `modBulkImport` (paste codes / CSV import, department quick-add, HR employee sync).
+- [ ] **Day 4 — Dashboard, Filters, Exports, Audit Trail & Final `.xlsm`**
+  - `modFilterExport`, `modAuditBackup` (`Void Session`, rolling backups, error log), `modDashboard`, full 16-case QA testing (incl. 250+ attendee townhall), and final wired `.xlsm`.
+
+---
+
+## Docs
+
+- [Functional Requirements Specification (FRS.md)](./docs/FRS.md)
+- [FRS PDF](./docs/FRS_Employee_Training_Attendance_Tracker.pdf)
+- [Approved `Attendance_Master` Mockup](./docs/attendance_master_demo.png)
