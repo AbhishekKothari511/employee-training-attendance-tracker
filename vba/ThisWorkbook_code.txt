@@ -1,0 +1,14 @@
+' =============================================================================
+' Workbook Module: ThisWorkbook
+' Purpose: Warm up the 500-employee in-memory cache on open & display
+'          a Read-Only warning banner if locked by another user.
+' =============================================================================
+Option Explicit
+
+Private Sub Workbook_Open()
+    On Error Resume Next
+    LoadEmployeeCache True
+    UpdateReadOnlyBanner
+    RefreshUniqueMasterKPIs
+    On Error GoTo 0
+End Sub
