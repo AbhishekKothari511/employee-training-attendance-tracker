@@ -77,13 +77,32 @@ You enter session details once, search or bulk-add presenters and attendees from
 - [x] **Day 3 — Live Search Picker, Bulk Tools & HR Sync**
   - `frmEmployeePicker` (live-search multi-select + dept filter + `Select All Visible` + `Show Inactive` toggle), `frmBulkPaste` (CSV/code/email matcher that flags duplicates, inactive, unknown & ambiguous names — never guesses), `frmDeptAdd` (1-click department / all-active townhall add), and `modBulkImport` (HR Employee Sync: joiners, promotions, exits).
   - Verified with 15/15 automated in-Excel checks (incl. 61-person dept add, ambiguous name refusal, and HR sync `500 -> 501` employees).
-- [ ] **Day 4 — Dashboard, Filters, Exports, Audit Trail & Final `.xlsm`**
-  - `modFilterExport`, `modAuditBackup` (`Void Session`, rolling backups, error log), `modDashboard`, full 16-case QA testing (incl. 250+ attendee townhall), and final wired `.xlsm`.
+- [x] **Day 4 — Dashboard, Filters, Exports, Audit Trail & Final `.xlsm`**
+  - `modFilterExport` (multi-criteria filter incl. month/date match + Full/Filtered `.xlsx` & UTF-8 `.csv` exports), `modAuditBackup` (`Void Session` audit trail, rolling auto-backups, `error_log.txt`), `modDashboard` (Monthly Trend, Employee Transcript lookup, Go-Live Reset + visual polish showing all 10 departments).
+  - End-to-end QA verified (`73` filtered rows exported cleanly to both `.xlsx` and UTF-8 `.csv`, voiding `SES-2026-001` excluded 8 rows cleanly while preserving history, auto-backup verified, all 16 test cases marked `Pass` inside `Instructions_&_Tests`).
 
 ---
 
-## Docs
+## How to Use (Quick Start)
+
+1. Download and open **`Employee_Training_Attendance_Tracker.xlsm`** in **Desktop Microsoft Excel** and click **Enable Content** to allow macros.
+2. Start on **`Dashboard`** for executive KPIs, department hours, monthly trends, and Employee Transcript lookup (enter an `Emp Code` like `EMP1018` and click **Lookup**).
+3. Use **`Attendance_Entry`** to record a session:
+   - Enter Topic, Date, Duration (`Hrs` + `Mins`), `Training Type` (`Internal`/`External`), `Session Category` (`Training Session`/`Impact Session`), and optional Remarks.
+   - Add 1+ presenters and unlimited attendees via **Live Search Picker**, **Bulk Paste / CSV**, or **+ Add Dept / Townhall**.
+   - Click **SAVE ATTENDANCE** once — validates all rules, saves atomically to `tblMaster`, updates KPIs/Dashboard, and creates a rolling backup inside `\Backups\`.
+4. Use **`Attendance_Master`** to filter/search past sessions and export **Full or Filtered** views to `.xlsx` or UTF-8 `.csv`.
+5. Use **`Employee_Master` → Sync HR File** whenever employees join, get promoted, or exit (marks exits `Inactive` without deleting history).
+6. For clean production go-live, use **Dashboard → Go-Live Reset** (automatically takes a backup before clearing fictional sample rows).
+
+> **Note:** After running the automated build scripts, you can uncheck *"Trust access to the VBA project object model"* in Excel (*File → Options → Trust Center → Trust Center Settings → Macro Settings*) — normal macro usage does not require it.
+
+---
+
+## Docs & Previews
 
 - [Functional Requirements Specification (FRS.md)](./docs/FRS.md)
 - [FRS PDF](./docs/FRS_Employee_Training_Attendance_Tracker.pdf)
 - [Approved `Attendance_Master` Mockup](./docs/attendance_master_demo.png)
+- [Final `Attendance_Master` Excel Preview (PDF)](./docs/day4_attendance_master_preview.pdf)
+- [Final `Dashboard` Excel Preview (PDF)](./docs/day4_dashboard_preview.pdf)

@@ -9,6 +9,6 @@ Private Sub Workbook_Open()
     On Error Resume Next
     LoadEmployeeCache True
     UpdateReadOnlyBanner
-    RefreshUniqueMasterKPIs
+    RefreshDashboard
     On Error GoTo 0
 End Sub

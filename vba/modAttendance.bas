@@ -395,7 +395,10 @@ Public Sub SaveAttendance()
     SetSetting CFG_LAST_ID_CELL, sessionID
 
     ' Refresh fast KPI totals on Attendance_Master & Dashboard
-    RefreshUniqueMasterKPIs
+    RefreshDashboard
+    If IsAutoBackupEnabled() Then
+        CreateAutoBackup "save_" & sessionID
+    End If
     EndFastMode
     Application.Calculate
 
