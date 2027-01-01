@@ -1,0 +1,70 @@
+' =============================================================================
+' UserForm Code: frmDeptAdd
+' Purpose: 1-click quick add of an entire Department OR All Active Employees
+'          (for townhalls & mandatory company-wide sessions).
+' =============================================================================
+Option Explicit
+
+Private Sub UserForm_Initialize()
+    Dim depts As Variant, i As Long
+    Me.Caption = "Quick Add Department / All Active Employees"
+    Me.cboDeptPick.Clear
+    Me.cboDeptPick.AddItem "All Active Employees (Townhall)"
+    depts = GetDepartmentList()
+    If Not IsEmpty(depts) Then
+        For i = LBound(depts) To UBound(depts)
+            Me.cboDeptPick.AddItem CStr(depts(i))
+        Next i
+    End If
+    Me.cboDeptPick.ListIndex = 0
+    UpdateCountLabel
+End Sub
+
+Private Sub cboDeptPick_Change()
+    UpdateCountLabel
+End Sub
+
+Private Sub UpdateCountLabel()
+    Dim codes As Variant, sel As String
+    If Me.cboDeptPick.ListIndex <= 0 Then
+        sel = "All Active"
+    Else
+        sel = CStr(Me.cboDeptPick.Value)
+    End If
+    codes = GetActiveCodesByDepartment(sel)
+    If IsEmpty(codes) Then
+        Me.lblDeptCount.Caption = "0 active employees found."
+    Else
+        Me.lblDeptCount.Caption = (UBound(codes) - LBound(codes) + 1) & " active employee(s) will be added as Attendees."
+    End If
+End Sub
+
+Private Sub btnAddDept_Click()
+    Dim codes As Variant, sel As String, srcLbl As String
+    Dim added As Long, skipMsg As String
+
+    If Me.cboDeptPick.ListIndex <= 0 Then
+        sel = "All Active"
+        srcLbl = "Townhall Add"
+    Else
+        sel = CStr(Me.cboDeptPick.Value)
+        srcLbl = "Dept Add"
+    End If
+
+    codes = GetActiveCodesByDepartment(sel)
+    If IsEmpty(codes) Then
+        MsgBox "No active employees found for this selection.", vbInformation, "None Found"
+        Exit Sub
+    End If
+
+    AddParticipantsBulk "Attendee", codes, srcLbl, added, skipMsg
+    Dim msg As String
+    msg = "Added " & added & " attendee(s) from '" & sel & "'."
+    If skipMsg <> "" Then msg = msg & vbCrLf & skipMsg
+    MsgBox msg, vbInformation, "Quick Add Complete"
+    Unload Me
+End Sub
+
+Private Sub btnCancel_Click()
+    Unload Me
+End Sub

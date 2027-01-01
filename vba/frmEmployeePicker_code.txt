@@ -1,0 +1,122 @@
+' =============================================================================
+' UserForm Code: frmEmployeePicker
+' Purpose: Instant live-search multi-select employee picker (500+ employees)
+'          Filter by text + Department, Select All Visible, Show Inactive toggle
+' =============================================================================
+Option Explicit
+
+Private Sub UserForm_Initialize()
+    If Trim$(gPickerRole) = "" Then gPickerRole = "Attendee"
+    Me.Caption = "Search & Select " & gPickerRole & "(s)  -  500+ Employee Directory"
+    Me.lblTitle.Caption = "Type part of a name, Emp Code, designation, or email (" & gPickerRole & "s):"
+    Me.btnAdd.Caption = "Add Selected as " & gPickerRole & "(s)"
+
+    ' Populate Department dropdown from cache
+    Dim depts As Variant, i As Long
+    Me.cboDept.Clear
+    Me.cboDept.AddItem "All Departments"
+    depts = GetDepartmentList()
+    If Not IsEmpty(depts) Then
+        For i = LBound(depts) To UBound(depts)
+            Me.cboDept.AddItem CStr(depts(i))
+        Next i
+    End If
+    Me.cboDept.ListIndex = 0
+
+    With Me.lstEmployees
+        .ColumnCount = 5
+        .ColumnWidths = "62 pt;116 pt;96 pt;116 pt;52 pt"
+        .MultiSelect = fmMultiSelectMulti
+        .ListStyle = fmListStyleOption
+    End With
+
+    LoadFilteredList
+End Sub
+
+Private Sub LoadFilteredList()
+    Dim data As Variant
+    Dim deptSel As String
+    Me.lstEmployees.Clear
+
+    If Me.cboDept.ListIndex > 0 Then
+        deptSel = CStr(Me.cboDept.Value)
+    Else
+        deptSel = ""
+    End If
+
+    data = SearchEmployeesCached(Me.txtSearch.Text, deptSel, (Me.chkInactive.Value = True))
+    If IsEmpty(data) Then
+        Me.lblCount.Caption = "0 matching employees found."
+        Exit Sub
+    End If
+
+    Me.lstEmployees.List = data
+    Me.lblCount.Caption = (UBound(data, 1) + 1) & " employee(s) shown  |  Tip: Check boxes or use 'Select All Visible' for bulk add."
+End Sub
+
+Private Sub txtSearch_Change()
+    LoadFilteredList
+End Sub
+
+Private Sub cboDept_Change()
+    LoadFilteredList
+End Sub
+
+Private Sub chkInactive_Click()
+    LoadFilteredList
+End Sub
+
+Private Sub btnSelectAll_Click()
+    Dim i As Long
+    For i = 0 To Me.lstEmployees.ListCount - 1
+        Me.lstEmployees.Selected(i) = True
+    Next i
+End Sub
+
+Private Sub btnClearSel_Click()
+    Dim i As Long
+    For i = 0 To Me.lstEmployees.ListCount - 1
+        Me.lstEmployees.Selected(i) = False
+    Next i
+End Sub
+
+Private Sub lstEmployees_DblClick(ByVal Cancel As MSForms.ReturnBoolean)
+    If Me.lstEmployees.ListIndex >= 0 Then
+        AddParticipantRow gPickerRole, CStr(Me.lstEmployees.List(Me.lstEmployees.ListIndex, 0)), "Manual"
+    End If
+End Sub
+
+Private Sub btnAdd_Click()
+    Dim i As Long, selCnt As Long
+    Dim codes() As String
+    Dim added As Long, skipMsg As String
+
+    selCnt = 0
+    For i = 0 To Me.lstEmployees.ListCount - 1
+        If Me.lstEmployees.Selected(i) Then selCnt = selCnt + 1
+    Next i
+
+    If selCnt = 0 Then
+        MsgBox "Please check at least one employee from the list.", vbInformation, "No Selection"
+        Exit Sub
+    End If
+
+    ReDim codes(1 To selCnt)
+    selCnt = 0
+    For i = 0 To Me.lstEmployees.ListCount - 1
+        If Me.lstEmployees.Selected(i) Then
+            selCnt = selCnt + 1
+            codes(selCnt) = CStr(Me.lstEmployees.List(i, 0))
+        End If
+    Next i
+
+    AddParticipantsBulk gPickerRole, codes, "Manual", added, skipMsg
+    If skipMsg <> "" Then
+        MsgBox "Added: " & added & vbCrLf & skipMsg, vbInformation, "Selection Summary"
+    End If
+    Unload Me
+End Sub
+
+Private Sub btnClose_Click()
+    Unload Me
+End Sub

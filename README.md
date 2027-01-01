@@ -74,8 +74,9 @@ You enter session details once, search or bulk-add presenters and attendees from
 - [x] **Day 2 — Fast VBA Engine, Validation & One-Click Save**
   - `modConfig`, `modDataCache` (in-memory array + `Dictionary`, ~27 ms load for 500 employees), `modValidation`, and `modAttendance` (unlimited dynamic lists, bulk-array atomic save, duplicate/double-save/read-only guards).
   - Compiled & verified `Employee_Training_Attendance_Tracker.xlsm` (250-attendee bulk add tested in ~23 ms, all 8 automated checks passed).
-- [ ] **Day 3 — Live Search Picker, Bulk Tools & HR Sync**
-  - `frmEmployeePicker` (live-search multi-select + dept filter + `Select All Visible`), `frmBulkPaste` & `modBulkImport` (paste codes / CSV import, department quick-add, HR employee sync).
+- [x] **Day 3 — Live Search Picker, Bulk Tools & HR Sync**
+  - `frmEmployeePicker` (live-search multi-select + dept filter + `Select All Visible` + `Show Inactive` toggle), `frmBulkPaste` (CSV/code/email matcher that flags duplicates, inactive, unknown & ambiguous names — never guesses), `frmDeptAdd` (1-click department / all-active townhall add), and `modBulkImport` (HR Employee Sync: joiners, promotions, exits).
+  - Verified with 15/15 automated in-Excel checks (incl. 61-person dept add, ambiguous name refusal, and HR sync `500 -> 501` employees).
 - [ ] **Day 4 — Dashboard, Filters, Exports, Audit Trail & Final `.xlsm`**
   - `modFilterExport`, `modAuditBackup` (`Void Session`, rolling backups, error log), `modDashboard`, full 16-case QA testing (incl. 250+ attendee townhall), and final wired `.xlsm`.
 

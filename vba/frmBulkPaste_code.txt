@@ -1,0 +1,71 @@
+' =============================================================================
+' UserForm Code: frmBulkPaste
+' Purpose: Bulk paste Emp Codes / Emails / Unique Names or load a CSV file
+'          (e.g. Teams / Zoom export). Previews matches & refuses to guess
+'          ambiguous duplicate names before adding to Attendance_Entry.
+' =============================================================================
+Option Explicit
+
+Private mMatchedCodes() As String
+Private mMatchedCount   As Long
+
+Private Sub UserForm_Initialize()
+    Me.Caption = "Bulk Paste / Import Attendees (CSV / Codes / Emails)"
+    Me.txtPreview.Value = "Click 'Preview Matches' after pasting codes/emails or loading a CSV file."
+    mMatchedCount = 0
+End Sub
+
+Private Sub btnLoadCSV_Click()
+    Dim fPath As Variant
+    Dim ff As Integer, content As String
+
+    fPath = Application.GetOpenFilename("CSV or Text Files (*.csv;*.txt),*.csv;*.txt", , "Select Attendance List CSV/TXT")
+    If VarType(fPath) = vbBoolean And fPath = False Then Exit Sub
+
+    On Error GoTo ErrRead
+    ff = FreeFile
+    Open CStr(fPath) For Input As #ff
+    content = Input$(LOF(ff), ff)
+    Close #ff
+    Me.txtInput.Value = content
+    RunPreview
+    Exit Sub
+ErrRead:
+    On Error Resume Next
+    Close #ff
+    MsgBox "Could not read file: " & Err.Description, vbExclamation, "File Error"
+End Sub
+
+Private Sub btnPreview_Click()
+    RunPreview
+End Sub
+
+Private Sub RunPreview()
+    Dim rpt As String
+    ParseAndClassifyBulkInput Me.txtInput.Text, mMatchedCodes, mMatchedCount, rpt
+    Me.txtPreview.Value = rpt
+    Me.btnAddMatched.Caption = "Add Matched (" & mMatchedCount & ")"
+End Sub
+
+Private Sub btnAddMatched_Click()
+    Dim rpt As String, added As Long, skipMsg As String
+    If mMatchedCount = 0 Then
+        ParseAndClassifyBulkInput Me.txtInput.Text, mMatchedCodes, mMatchedCount, rpt
+        Me.txtPreview.Value = rpt
+    End If
+    If mMatchedCount = 0 Then
+        MsgBox "No valid Active employees matched yet. Check the preview report.", vbInformation, "Nothing to Add"
+        Exit Sub
+    End If
+
+    AddParticipantsBulk "Attendee", mMatchedCodes, "Bulk Paste", added, skipMsg
+    Dim msg As String
+    msg = "Added " & added & " attendee(s) to the session."
+    If skipMsg <> "" Then msg = msg & vbCrLf & skipMsg
+    MsgBox msg, vbInformation, "Bulk Import Complete"
+    Unload Me
+End Sub
+
+Private Sub btnClose_Click()
+    Unload Me
+End Sub
